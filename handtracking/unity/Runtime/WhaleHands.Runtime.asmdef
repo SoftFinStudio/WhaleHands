@@ -1,0 +1,5 @@
+{
+  "name": "WhaleHands.Runtime",
+  "rootNamespace": "WhaleHands",
+  "autoReferenced": true
+}

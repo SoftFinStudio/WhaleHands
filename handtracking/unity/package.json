@@ -1,0 +1,20 @@
+{
+  "name": "org.whalehands.unity",
+  "version": "0.1.0-preview.2",
+  "displayName": "WhaleHands",
+  "description": "Desk-space hand tracking over local UDP. Includes an interactive two-hand catch sample.",
+  "unity": "2021.3",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "dependencies": {
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Catch",
+      "description": "Draw two hands, pinch a ball and let go to throw it.",
+      "path": "Samples~/Catch"
+    }
+  ]
+}

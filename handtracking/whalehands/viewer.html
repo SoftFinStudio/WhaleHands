@@ -1,0 +1,355 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>WhaleHands · 双手追踪</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#143330;font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{border:none;background:none}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e28a55;outline-offset:2px}
+header,main,footer{width:min(1220px,92%);margin:auto}header,.brand,.row,.views,.status,.cardhead,.controls,footer{display:flex;align-items:center}
+header{height:88px;justify-content:space-between}.brand{gap:10px;font-size:23px;letter-spacing:-.9px;font-weight:700}.brand svg{width:40px}.divider{display:inline-block;width:1px;height:20px;background:#cbd5d0;margin:0 8px}.brand small{font-size:14px;letter-spacing:1px;font-weight:500;color:#59716e}
+.status{gap:9px;color:#43706a;font-size:13px}.status i,.cardhead i{display:inline-block;border-radius:50%;width:8px;height:8px;background:#18a17c}.status i{box-shadow:0 0 0 4px #dcf0e6}
+main{display:grid;grid-template-columns:minmax(0,1fr) 292px;background:#fff;border:1px solid #d8dfda;border-radius:22px;overflow:hidden;box-shadow:0 12px 36px #1a3a2e08}
+.screen{position:relative;background:radial-gradient(ellipse at 47% 48%,#214743 0%,#102f31 62%,#10282b 100%);color:#eefbf7;height:clamp(426px,61vh,630px);isolation:isolate}
+#stage{width:100%;height:100%;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}.top,.bottom{left:27px;right:27px;position:absolute;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.top{top:24px}.bottom{bottom:23px;color:#afcbc4;font-size:12px}.top strong{font-size:17px;font-weight:600;letter-spacing:.8px}.views{border:1px solid #ffffff24;background:#0b1f229e;border-radius:10px;padding:3px;pointer-events:auto}
+.views button{padding:6px 15px;font-size:13px;color:#c8dcd7;border-radius:7px}.views button.active{background:#e2f3ec;color:#143630;font-weight:600}.views button:hover:not(.active){background:#ffffff10}
+.mono,#clock,output,.value{font-family:'Cascadia Mono',Consolas,monospace}
+.bottom span{display:flex;gap:8px;align-items:center}.key{width:33px;height:6px;border:1px solid #8cb4ab;border-top:0}.controls{padding:21px 23px;gap:17px;min-height:88px}.controls button{padding:5px;display:grid;place-items:center}.controls svg{width:19px;height:19px;fill:currentColor}
+#play{border-radius:50%;width:43px;height:43px;color:white;background:#185e51;flex-shrink:0}#play:hover{background:#127360}
+.seek{position:relative;display:flex;flex-direction:column;flex:1;min-width:36px}input[type=range]{appearance:none;display:block;width:100%;margin:0;background:linear-gradient(to right,#288774 var(--progress,0%),#dae6df 0%);height:5px;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:#185e51;border-radius:50%;outline:3px solid white;box-shadow:0 2px 6px #174c4960}
+#clock{font-size:13px;white-space:nowrap}select{padding:6px 7px;background:#f1f5f2;border-radius:7px;font-weight:500}
+aside{border-left:1px solid #e1e8e3;padding:27px 25px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:17px}
+.row{justify-content:space-between;gap:6px}h2{font-size:17px;margin:0}aside small{color:#71837f;font-size:12px}
+.card{border-top:1px solid #e0e7e2;padding-top:20px}.cardhead{gap:9px;font-size:15px;font-weight:600}.cardhead i{background:var(--color);width:11px;height:11px}.pill{font-size:12px;color:#39534e;background:#edf2ef;padding:4px 10px;border-radius:7px;margin-left:auto;font-weight:500}.pinched{background:#fff1cf;color:#8b5712}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0 5px}.value{display:inline-block;color:#173632;font-size:24px;letter-spacing:-1px;margin-right:5px}
+.chart{height:53px;width:100%;display:block}.hint{font-size:12px;line-height:1.85;color:#5f736e;border-top:1px solid #e0e7e2;padding-top:15px}.hint strong{font-weight:600;color:#1f4740;display:block;margin-bottom:3px}
+footer{justify-content:space-between;color:#698079;font-size:12px;padding:19px 2px 24px}.mono{letter-spacing:.4px}
+@media(max-width:930px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:15px 28px;border:0;border-top:1px solid #e0e7e2;padding:18px 24px}.hint,.heading{grid-column:1/-1}.card{min-width:0}.screen{height:55vw;min-height:345px}header{height:72px}}
+@media(max-width:590px){.brand small,.divider,.bottom span:last-child,#reset,footer span:first-child{display:none}.status{font-size:11px}.brand{font-size:19px;gap:5px}.brand svg{width:30px}.controls{padding:14px;min-height:70px;gap:10px}#play{width:34px;height:34px}#clock,select{font-size:11px}.top,.bottom{left:16px;right:16px}.top{top:16px}.bottom{bottom:18px}.views button{padding:5px 9px;font-size:12px}.top strong{font-size:14px}.card{padding-top:13px}.values{gap:6px;margin:9px 0 0}.value{font-size:18px;margin:0}.unit{display:block}.hint{padding-top:9px}.cardhead{font-size:14px;gap:6px}.pill{padding:3px 6px}aside{padding:16px;gap:12px}.chart{height:43px}aside small{font-size:11px}.screen{min-height:300px}footer{justify-content:center}}
+#terms{padding:0;color:#286356;border-bottom:1px dotted currentColor;letter-spacing:inherit}
+#license{border:1px solid #d8dfda;color:#143330;border-radius:16px;padding:0;width:min(90vw,720px);max-height:82vh}
+#license::backdrop{background:#102f3166}#license form{position:sticky;top:0;background:#f5f9f6;border-bottom:1px solid #d8dfda;padding:12px 22px}
+#license button{padding:5px 12px;background:#185e51;color:#fff;border-radius:7px;font-size:13px}
+#license pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px;font:13px/1.6 Consolas,monospace}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 48 40" fill="none" aria-hidden="true"><path d="M3 14c7-1 11 2 15 7-1-7 1-12 8-14 1 6-1 10-4 13 10 1 13-9 21-6 6 13-4 23-18 23C13 37 9 32 8 24 4 21 3 18 3 14Z" fill="#176554"/><path d="M16 28c7 7 17 5 22 1" stroke="#9ee6c0" stroke-width="2.5" stroke-linecap="round"/><circle cx="35" cy="21" r="2.2" fill="white"/><path d="M35 9q1-4 5-5M31 8l-2-5" stroke="#239875" stroke-width="3" stroke-linecap="round"/></svg>WhaleHands<span class="divider"></span><small>双手追踪</small></div>
+<span class="status"><i></i><span id="status">离线演示 · 合成数据</span></span></header>
+<main>
+<section style="min-width:0">
+<div class="screen"><canvas id="stage" aria-label="拖动旋转桌面上的手部三维骨架"></canvas>
+<div class="top"><strong id="phase">捏起小球</strong><div class="views"><button class="active">斜视</button><button>俯视</button><button>正视</button></div></div>
+<div class="bottom"><span><i class="key"></i>每格 5 cm</span><span>拖动画面旋转视角</span></div></div>
+<div class="controls" id="controls">
+<button id="play" aria-label="暂停"></button>
+<button id="reset" title="从头播放" aria-label="从头播放"><svg viewBox="0 0 24 24"><path d="M11 4a9 9 0 1 1-8 11l2-.6A7 7 0 1 0 7 8l3 3H2V3l3.4 3.4A9 9 0 0 1 11 4Z"/></svg></button>
+<div class="seek"><input id="time" type="range" min="0" step="1" value="0" aria-label="回放进度"></div>
+<output id="clock"></output><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select></div>
+</section>
+<aside><div class="row heading"><h2>手部数据</h2><small id="count">42 个关节</small></div>
+<div class="card" id="Left" style="--color:#239f7d"></div>
+<div class="card" id="Right" style="--color:#df7757"></div>
+<div class="hint"><strong>如何读图</strong>曲线表示拇指与食指的间距。高度取两指尖中点到桌面的垂直距离。短暂遮挡时，灰色骨架仅保留位置。</div></aside>
+</main>
+<footer><span id="local">完全离线 · 无需摄像头</span><span class="mono">WhaleHands &nbsp; / &nbsp; 0.1.0-preview.2 &nbsp; / &nbsp; <button type="button" id="terms" aria-haspopup="dialog" aria-label="查看 MITNC-1.0 许可全文">MITNC-1.0</button></span></footer>
+<dialog id="license" aria-labelledby="licenseTitle"><form method="dialog" class="row"><h2 id="licenseTitle">WhaleHands · 许可条款</h2><button autofocus>关闭</button></form>
+<pre lang="en">MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 WhaleHands contributors
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+</pre></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),sides=['Left','Right'],payload='{{SAMPLES}}',offline=!!payload;
+$('terms').onclick=()=>$('license').showModal();
+const stage=$('stage'),ctx=stage.getContext('2d'),slider=$('time'),btn=$('play'),speed=$('speed');
+const ballHome=[.09,.028,0],palette=['#70ebbf','#ffa384'],pi=Math.PI;
+const gap=h=>h?Math.hypot(...h.joints.slice(12,15).map((x,i)=>x-h.joints[i+24])):null;
+const midpoint=h=>h.joints.slice(12,15).map((x,i)=>(x+h.joints[i+24])/2);
+const hold=(x,l,h)=>Math.min(h,Math.max(l,x)),lerp=(x,y,f)=>x+(y-x)*f,plus=(a,b,f=1)=>a.map((v,i)=>v+f*b[i]);
+const frames=[],charts=[],views=[...document.querySelectorAll('.views button')];
+let width,height,scale,angle=-.13,tilt=.77,clock=0,last=0,liveTime=-1,liveStamp=0;
+let playing=offline&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const [i,side] of sides.entries()){
+  const card=$(side);
+  card.innerHTML='<div class="cardhead"><i></i>'+(i?'右手':'左手')+'<span class="pill"></span></div><div class="values">'+
+    ['指尖间距','捏合点高度'].map((v,n)=>'<div><small>'+v+'</small><div><span class="value">—</span><small class="unit">'+(n?'cm':'mm')+'</small></div></div>').join('')+
+    '</div><canvas class="chart" aria-label="两指间距曲线"></canvas>';
+  charts.push({el:card.querySelector('canvas'),vals:card.querySelectorAll('.value'),tag:card.querySelector('.pill'),color:getComputedStyle(card).getPropertyValue('--color')});
+}
+if(offline){
+  const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0)),a=new DataView(bytes.buffer);
+  for(let i=0;i<bytes.length/256;i++){
+    const hands=sides.map((side,j)=>{
+      const k=i*256+j*128,code=a.getInt16(k,true);
+      return !code?null:{side,pinch:code===2,coast:code===3,joints:Array.from({length:63},(_,n)=>a.getInt16(k+2+n*2,true)/10000)};
+    });
+    frames.push({t:i/60,hands});
+  }
+  slider.max=frames.length-1;
+  let p=ballHome.slice(),v=[0,0,0],offset,held=false;
+  for(const f of frames){
+    const h=f.hands[1],point=h&&midpoint(h);
+    if(h&&h.pinch&&(!held&&Math.hypot(...plus(point,p,-1))<.056)){offset=plus(p,point,-1);held=true}
+    if(held&&h&&h.pinch){
+      const next=plus(point,offset);v=plus(next,p,-1).map(x=>x*60);p=next;
+    }else{
+      held=false;v[1]-=9.81/60;p=plus(p,v,1/60);
+      if(p[1]<.028){p[1]=.028;v=[v[0]*.84,-v[1]*.38,v[2]*.84]}
+      if(f.t>4.47){const a=hold((f.t-4.47)/1.13,0,1);p=p.map((x,i)=>lerp(x,ballHome[i],a*.14));}
+    }
+    f.ball=p.slice();f.held=held;
+  }
+  if(!playing)clock=2.62;
+}else{
+  $('controls').innerHTML='<span class="mono" id="liveclock">—</span><span>本机骨架流</span>';
+  $('status').textContent='等待数据';$('local').textContent='仅接收本机关节坐标';
+}
+function setup(el){
+  const w=el.clientWidth,h=el.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+  el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);
+  el.getContext('2d').setTransform(ratio,0,0,ratio,0,0);
+  return [w,h];
+}
+function resize(){
+  [width,height]=setup(stage);
+  scale=Math.min(width/.635,(height-85)/.382);
+  for(const c of charts)[c.w,c.h]=setup(c.el);
+}
+function project([x,y,z]){
+  const X=x*Math.cos(angle)-z*Math.sin(angle),Z=z*Math.cos(angle)+x*Math.sin(angle);
+  const Y=(y-.065)*Math.cos(tilt)+(Z+.02)*Math.sin(tilt),D=(Z+.02)*Math.cos(tilt)-(y-.065)*Math.sin(tilt);
+  const s=scale/(1+D*.69);return [width/2+X*s,height*.487-Y*s,s];
+}
+function path(c,points,closed=false){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(closed)c.closePath();
+}
+function line(a,b,color,w){
+  path(ctx,[a,b]);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+}
+function dot(p,r,color){
+  ctx.beginPath();ctx.arc(p[0],p[1],r,0,2*pi);ctx.fillStyle=color;ctx.fill();
+}
+function grid(){
+  ctx.save();
+  const border=[[-.30,0,-.2],[.30,0,-.2],[.30,0,.2],[-.30,0,.2]].map(project);
+  path(ctx,border,true);ctx.fillStyle='#86d4b408';ctx.fill();ctx.strokeStyle='#8fe3c047';ctx.lineWidth=1;ctx.stroke();
+  for(let i=-6;i<=6;i++){
+    const style=i?'#a1d6c627':'#a1d6c652';
+    line(project([i*.05,0,-.2]),project([i*.05,0,.2]),style,1);
+    if(Math.abs(i)<=4)line(project([-.3,0,i*.05]),project([.3,0,i*.05]),style,1);
+    for(let j=-4;j<=4;j++)dot(project([i*.05,0,j*.05]),1.25,'#a5d9cb66');
+  }
+  ctx.restore();
+}
+function orb(p,held){
+  const [x,y,s]=project(p),r=s*.028;
+  const shadow=project([p[0],0,p[2]]);
+  ctx.save();ctx.translate(...shadow.slice(0,2));ctx.scale(1,Math.max(.15,Math.sin(tilt)));
+  const shade=ctx.createRadialGradient(0,0,0,0,0,r*1.45);
+  shade.addColorStop(0,'#001411aa');shade.addColorStop(1,'#00241900');dot([0,0],r*1.45,shade);ctx.restore();
+  if(held){ctx.setLineDash([4,4]);line([x,y],shadow,'#ffdf9299',1.4);ctx.setLineDash([]);dot(shadow,3,'#ffdf92')}
+  const g=ctx.createRadialGradient(x-r*.4,y-r*.5,r*.04,x,y,r);
+  g.addColorStop(0,'#fff5c6');g.addColorStop(.34,'#ffd775');g.addColorStop(.8,'#f39e3c');g.addColorStop(1,'#ce7329');
+  ctx.save();dot([x,y],r,g);ctx.clip();ctx.translate(x,y);ctx.rotate(-.42+p[0]*13);
+  ctx.beginPath();ctx.ellipse(0,-r*.43,r*1.11,r*.6,0,0,pi);ctx.strokeStyle='#fff9d4df';ctx.lineWidth=r*.125;ctx.stroke();ctx.restore();
+}
+function skeleton(h,index){
+  if(!h)return;
+  const raw=Array.from({length:21},(_,i)=>h.joints.slice(i*3,i*3+3)),p=raw.map(project);
+  const color=h.coast?'#90a6a4':palette[index],edge=index?'#732f27':'#106150';
+  const connections=[[0,1],[0,5],[5,9],[9,13],[13,17],[17,0]];
+  for(let i=1;i<21;i++)if(i%4!==0)connections.push([i,i+1]);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const drop=raw.map(([x,y,z])=>project([x,.001,z]));
+  for(const [a,b] of connections)line(drop[a],drop[b],'#00161632',scale*.008);
+  path(ctx,[0,1,5,9,13,17].map(i=>p[i]),true);ctx.fillStyle=color+'25';ctx.fill();
+  const thick=Math.max(2.1,scale*.004);
+  for(const [a,b] of connections)line(p[a],p[b],edge+'ca',thick+2.3);
+  for(const [a,b] of connections)line(p[a],p[b],color,thick);
+  for(let i=0;i<21;i++){
+    const r=Math.max(2.8,p[i][2]*(i===0?.007:i%4===0?.0058:.0049));
+    dot(p[i],r+1.1,edge);dot(p[i],r,color);
+    dot(p[i],r*.52,i%4===0?'#fffeee':'#183739');
+  }
+  if(!h.coast){
+    ctx.setLineDash([3,4]);line(p[4],p[8],'#fffcee99',1.5);ctx.setLineDash([]);
+    if(h.pinch){
+      const xy=project(midpoint(h));ctx.beginPath();ctx.arc(xy[0],xy[1],xy[2]*.017,0,2*pi);
+      ctx.strokeStyle='#fffaca';ctx.lineWidth=1.7;ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function chart(i,f,k){
+  const h=f.hands[i],obj=charts[i],{w,h:height}=obj,c=obj.el.getContext('2d');
+  obj.vals[0].textContent=h?(1000*gap(h)).toFixed(1):'—';
+  obj.vals[1].textContent=h?(100*midpoint(h)[1]).toFixed(1):'—';
+  obj.tag.textContent=!h?'失去追踪':h.coast?'暂时保留':h.pinch?'捏合':'松开';
+  obj.tag.classList.toggle('pinched',!!(h&&h.pinch));
+  c.clearRect(0,0,w,height);
+  c.beginPath();c.moveTo(0,height-5);c.lineTo(w,height-5);c.strokeStyle='#e4eae6';c.lineWidth=1;c.stroke();
+  const duration=offline?6:5,origin=offline?0:f.t-duration,scale=(w-8)/duration;
+  const x=t=>4+(t-origin)*scale,y=v=>height-5-Math.min(1,v/.096)*(height-10);
+  c.beginPath();let start=true;
+  for(const frame of frames){
+    if(frame.t<origin)continue;const hand=frame.hands[i];
+    if(!hand||hand.coast){start=true;continue}
+    if(start)c.moveTo(x(frame.t),y(gap(hand)));else c.lineTo(x(frame.t),y(gap(hand)));
+    start=false;
+  }
+  c.lineWidth=2;c.strokeStyle=obj.color;c.stroke();
+  c.beginPath();c.moveTo(x(f.t),1);c.lineTo(x(f.t),height);c.strokeStyle='#7b958b86';c.lineWidth=1;c.stroke();
+  if(h&&!h.coast){
+    c.beginPath();c.arc(x(f.t),y(gap(h)),4,0,2*pi);c.fillStyle=obj.color;c.fill();
+    c.lineWidth=1.6;c.strokeStyle='#fff';c.stroke();
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,width,height);grid();
+  const k=offline?Math.min(frames.length-1,Math.floor(clock*60+1e-7)):frames.length-1;
+  const f=frames[k]||{hands:[null,null],t:0};
+  if(offline){
+    orb(f.ball,f.held);
+    $('phase').textContent=f.held?(clock<1.35?'捏住小球':'向上提起'):clock<1.35?'靠近小球':clock<4.66?'松开手指':clock<5?'短暂遮挡':'恢复追踪';
+    slider.value=k;slider.style.setProperty('--progress',(k/(frames.length-1)*100)+'%');
+    $('clock').value=f.t.toFixed(2)+' / 6.00 s';
+  }else{
+    $('phase').textContent=k<0?'等待骨架':'实时追踪';
+    $('liveclock').textContent=f.t.toFixed(2)+' s';
+  }
+  f.hands.forEach(skeleton);
+  $('count').textContent=f.hands.filter(Boolean).length*21+' 个关节';
+  chart(0,f,k);chart(1,f,k);
+}
+function setPlaying(flag){
+  playing=flag;btn.setAttribute('aria-label',flag?'暂停':'播放');
+  btn.innerHTML='<svg viewBox="0 0 20 20"><path d="'+(flag?'M4 3h4v14H4ZM12 3h4v14h-4Z':'M5 2l13 8-13 8Z')+'"/></svg>';
+}
+function tick(t){
+  if(playing&&last)clock=(clock+Math.min(.1,(t-last)/1000)*Number(speed.value))%6;
+  if(playing)draw();
+  last=t;requestAnimationFrame(tick);
+}
+let drag=null;
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt]};
+stage.onpointermove=e=>{
+  if(!drag)return;
+  angle=drag[2]+(e.clientX-drag[0])*.008;tilt=hold(drag[3]+(e.clientY-drag[1])*.008,0,pi/2);
+  views.forEach(b=>b.classList.remove('active'));draw();
+};
+stage.onlostpointercapture=()=>drag=null;
+views.forEach((b,i)=>b.onclick=()=>{
+  [angle,tilt]=[[-.13,.77],[0,pi/2],[0,0]][i];views.forEach(x=>x.classList.toggle('active',x===b));draw();
+});
+async function poll(){
+  try{
+    const r=await fetch('/frame.json',{cache:'no-store',signal:AbortSignal.timeout(1500)});
+    const p=await r.json();
+    if(p.seq>=0&&p.seq!==liveTime){
+      liveTime=p.seq;liveStamp=performance.now();
+      frames.push({t:p.t,hands:sides.map(side=>p.hands.find(h=>h.side===side))});
+      while(frames.length&&frames[0].t<p.t-5)frames.shift();
+      $('status').textContent='已连接 · 本机数据';draw();
+    }
+  }catch(e){}
+  if(performance.now()-liveStamp>1800){frames.length=0;$('status').textContent='等待数据';draw()}
+  setTimeout(poll,30);
+}
+resize();draw();window.addEventListener('resize',()=>{resize();draw()});
+if(offline){
+  setPlaying(playing);btn.onclick=()=>setPlaying(!playing);
+  $('reset').onclick=()=>{clock=0;setPlaying(true);draw()};
+  slider.oninput=()=>{setPlaying(false);clock=Number(slider.value)/60;draw()};
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space'&&e.target===document.body){e.preventDefault();setPlaying(!playing)}
+  });
+  requestAnimationFrame(tick);
+}else poll();
+</script></body></html>
