@@ -2,15 +2,17 @@
 
 **用一台双目摄像头，隔空拎起游戏里的大肥鱼。** 松手前，记得把她放低一点。
 
-![真人握拳与屏幕同步画面、21 个三维关键点驱动 Unity 抓取，以及角色从两个高度松手时的落地反应](https://raw.githubusercontent.com/SoftFinStudio/WhaleHands/c2f89184cc2db58fbbf93293ff8010023dec9067/whalehands.webp)
+[![点开观看《我把手伸进了游戏里》。真人手势与屏幕同步，21 个三维关键点驱动 Unity 抓取，角色从两个高度松手时的落地反应不同。](https://raw.githubusercontent.com/SoftFinStudio/WhaleHands/c2f89184cc2db58fbbf93293ff8010023dec9067/whalehands.webp)](https://softfinstudio.github.io/WhaleHands/)
 
-**[下载 25 秒高清演示 · MP4 · 1080p60](https://raw.githubusercontent.com/SoftFinStudio/WhaleHands/c2f89184cc2db58fbbf93293ff8010023dec9067/whalehands-demo.mp4)**　·　[手捕实现](handtracking/README.md)　·　[Unity 抓放代码](Game/Assets/ArPet/Whale/Study/StudyCarry.cs)
+**[▶ 看正片《我把手伸进了游戏里》](https://softfinstudio.github.io/WhaleHands/)**　2 分 35 秒 · 作者解说 · 1080p60
+
+[下载正片 · 50 MB](https://raw.githubusercontent.com/SoftFinStudio/WhaleHands/0a744c4e2d5daba4354871ec21f441ae4ab5999e/whalehands-film.mp4)　·　[下载 25 秒无声版](https://raw.githubusercontent.com/SoftFinStudio/WhaleHands/c2f89184cc2db58fbbf93293ff8010023dec9067/whalehands-demo.mp4)　·　[手捕实现](handtracking/README.md)　·　[Unity 抓放代码](Game/Assets/ArPet/Whale/Study/StudyCarry.cs)
 
 *Stereo hand tracking for Unity. Reach out, pick her up and watch how the landing changes with release height.*
 
 WhaleHands 从双目画面中还原每只手的 **21 个三维关键点**。Python 将它们映射到以桌面为基准的米制坐标系，再通过 UDP 发送给 Unity。这样，向前伸手可以够到她，向上抬手就能把她拎起来。
 
-动图开头把同一镜头里的手和屏幕并排慢放。接着是另一段抓取的骨架与游戏同步回放。最后两次松手时，她的脚底分别离地 **1.4 厘米**和 **18.2 厘米**。视频里还能看到她戴上饭盆、把球踢回来，以及蝴蝶落在指尖的过程。
+动图开头把同一镜头里的手和屏幕并排慢放。接着是另一段抓取的骨架与游戏同步回放。最后两次松手时，她的脚底分别离地 **1.4 厘米**和 **18.2 厘米**。在正片里可以直接跳到三维手捕这一章，看捏合、抬手和松开怎样改变她的动作。
 
 画面来自《大肥鱼的书房》完整工程。这里提供手捕预览版和游戏交互源码，角色、场景与模型权重需自备。
 
